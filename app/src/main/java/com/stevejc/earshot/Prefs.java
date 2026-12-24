@@ -20,7 +20,7 @@ public final class Prefs {
     public boolean micFallback() { return p.getBoolean("mic_fallback", true); }
     /** True while the person wants recording on; survives reboots. */
     public boolean enabled() { return p.getBoolean("enabled", false); }
-    public int chunkMinutes() { return p.getInt("chunk_minutes", 5); }
+    public int chunkMinutes() { return p.getInt("chunk_minutes", 60); }
 
     public void setServer(String url, String token) {
         p.edit().putString("server_url", url.trim()).putString("token", token.trim()).apply();

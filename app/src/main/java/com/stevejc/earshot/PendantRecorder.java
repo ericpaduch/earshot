@@ -12,12 +12,13 @@ import java.util.function.LongSupplier;
  * Opus without re-encoding; PCM and mu-law (old firmware) become WAV.
  *
  * A chunk closes when it reaches the chunk length, when no audio has arrived
- * for {@link #GAP_MILLIS} (so each file's start time stays accurate), or when
- * the connection drops. Call everything from one thread.
+ * for {@link #GAP_MILLIS}, or when recording stops. Shorter dropouts, including
+ * lost connections, stay in one file; the missing audio is simply skipped.
+ * Call everything from one thread.
  */
 public final class PendantRecorder implements Closeable {
 
-    public static final long GAP_MILLIS = 3000;
+    public static final long GAP_MILLIS = 30_000;
     static final long MIN_CHUNK_BYTES = 1024;
 
     public interface Listener {
@@ -75,7 +76,12 @@ public final class PendantRecorder implements Closeable {
         }
     }
 
-    /** The connection dropped or recording stopped. */
+    /** The connection dropped: finish the current frame, keep the file open for a reconnect. */
+    public void onLinkLost() {
+        assembler.flush();
+    }
+
+    /** Recording stopped. */
     @Override
     public void close() {
         assembler.flush();

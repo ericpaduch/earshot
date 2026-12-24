@@ -186,7 +186,7 @@ public final class RecorderService extends Service {
             }
             @Override public void onAudio(byte[] value) { pendant.onNotification(value); }
             @Override public void onBattery(int percent) { Status.pendantBattery = percent; }
-            @Override public void onDisconnected() { pendant.close(); }
+            @Override public void onDisconnected() { pendant.onLinkLost(); }
             @Override public void onState(String human) { Status.pendantState = human; }
         });
 

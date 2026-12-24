@@ -144,6 +144,11 @@ public class TestMain {
             r.onNotification(notes.get(j));
             now.addAndGet(10);
         }
+        // A short disconnect must not start a new file.
+        r.onLinkLost();
+        now.addAndGet(PendantRecorder.GAP_MILLIS / 2);
+        r.setCodec(20, "AA:BB");
+        check(r.chunkOpen() && published.size() == beforeGap, "short disconnect keeps the file open");
         r.close();
         check(errors.isEmpty(), "no recorder errors " + errors);
         check(beforeGap == 3, "12 s split into 5 s chunks + gap close = 3 files (got " + beforeGap + ")");
